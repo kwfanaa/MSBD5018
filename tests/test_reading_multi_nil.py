@@ -1,4 +1,4 @@
-from part1.main import read_multi_nil, DatasetType
+from part1.common import read_multi_nil, DatasetType
 
 
 def test_read_multi_nil():

@@ -6,6 +6,8 @@ dist/
 wheels/
 *.egg-info
 .idea/
+roberta-base-nli/
+best-roberta-nli/
 
 # Virtual environments
 .venv

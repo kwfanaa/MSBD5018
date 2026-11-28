@@ -1,4 +1,4 @@
-from part1.main import get_client, call_local_api
+from part1.gemma import get_client, call_local_api
 
 
 def test_call_local_api():

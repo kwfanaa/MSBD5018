@@ -5,6 +5,8 @@ description = "MSBD5018 Fall Individual Assignment - 05037383"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
+    "accelerate>=1.16.0",
+    "datasets>=5.2.0",
     "loguru>=0.8.0",
     "openai>=3.60.0",
     "openpyxl>=3.1.5",
@@ -32,7 +34,9 @@ torchvision = [{ index = "pytorch-cu128" }]
 torchaudio = [{ index = "pytorch-cu128" }]
 
 [project.scripts]
-part1_gemma3_12b_runner = "part1.main:gemma3_12b_runner"
+part1_gemma3_12b_runner = "part1.gemma:gemma3_12b_runner"
+part1_run_roberta_base_training = "part1.roberta:run_roberta_base_training"
+part1_run_roberta_base_testing = "part1.roberta:run_roberta_base_testing"
 
 [dependency-groups]
 dev = [
