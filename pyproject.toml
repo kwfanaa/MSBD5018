@@ -37,6 +37,7 @@ torchaudio = [{ index = "pytorch-cu128" }]
 part1_gemma3_12b_runner = "part1.gemma:gemma3_12b_runner"
 part1_run_roberta_base_training = "part1.roberta:run_roberta_base_training"
 part1_run_roberta_base_testing = "part1.roberta:run_roberta_base_testing"
+part2_run_baseline = "part2.baseline:run_baseline"
 
 [dependency-groups]
 dev = [
@@ -49,4 +50,4 @@ requires = ["uv_build>=0.11.0,<0.12.0"]
 build-backend = "uv_build"
 
 [tool.uv.build-backend]
-module-name = "part1"
+module-name = ["part1", "part2", "part3"]

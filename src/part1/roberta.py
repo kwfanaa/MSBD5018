@@ -171,7 +171,6 @@ def train_roberta_base(model_path: str, num_train_epochs: int = 20):
 
 def test_roberta_base(model_path: str):
     eval_args = TrainingArguments(
-        output_dir="./roberta-eval-output",
         per_device_eval_batch_size=64,
         report_to="none",
     )
