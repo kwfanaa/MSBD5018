@@ -5,9 +5,12 @@ description = "MSBD5018 Fall Individual Assignment - 05037383"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
+    "loguru>=0.8.0",
     "openai>=3.60.0",
+    "openpyxl>=3.1.5",
     "pandas>=3.1.1",
     "protobuf>=7.36.2",
+    "pydantic>=2.14.4",
     "scikit-learn>=1.9.1",
     "sentencepiece>=0.2.3",
     "tiktoken>=0.14.0",
@@ -29,7 +32,7 @@ torchvision = [{ index = "pytorch-cu128" }]
 torchaudio = [{ index = "pytorch-cu128" }]
 
 [project.scripts]
-part1 = "part1.main:main"
+part1_gemma3_12b_runner = "part1.main:gemma3_12b_runner"
 
 [dependency-groups]
 dev = [
