@@ -1,5 +1,15 @@
 from datasets import load_dataset
 from enum import IntEnum, StrEnum
+from loguru import logger
+from collections import Counter
+from sklearn.metrics import (
+    accuracy_score,
+    f1_score,
+    precision_score,
+    recall_score,
+    confusion_matrix,
+    classification_report,
+)
 
 
 class WikiBioGPT3Columns(StrEnum):
@@ -54,9 +64,9 @@ def expand_sentences(batch):
     out_label = []
 
     for wiki_text, sentences, annotations in zip(
-        batch[WikiBioGPT3Columns.WIKI_BIO_TEXT],
-        batch[WikiBioGPT3Columns.GPT3_SENTENCES],
-        batch[WikiBioGPT3Columns.ANNOTATION],
+        batch[str(WikiBioGPT3Columns.WIKI_BIO_TEXT)],
+        batch[str(WikiBioGPT3Columns.GPT3_SENTENCES)],
+        batch[str(WikiBioGPT3Columns.ANNOTATION)],
     ):
         for sentence, annotation in zip(sentences, annotations):
             out_wiki.append(str(wiki_text).strip())
@@ -64,8 +74,8 @@ def expand_sentences(batch):
             out_label.append(get_binary_label(annotation))
 
     return {
-        WikiBioGPT3Columns.WIKI_BIO_TEXT: out_wiki,
-        WikiBioGPT3Columns.GPT3_SENTENCES: out_sent,
+        str(WikiBioGPT3Columns.WIKI_BIO_TEXT): out_wiki,
+        str(WikiBioGPT3Columns.GPT3_SENTENCES): out_sent,
         "label": out_label,
     }
 
@@ -82,3 +92,36 @@ def get_processed_wiki_bio_gpt3_data():
         lambda row: row["label"] in HallucinationLabel.id2label().keys()
     )
     return ds_filtered
+
+
+def print_report(y_pred, y_true):
+    pos_label = int(HallucinationLabel.NON_FACTUAL)
+    metrics = {
+        "accuracy": float(accuracy_score(y_true, y_pred)),
+        "precision": float(
+            precision_score(y_true, y_pred, pos_label=pos_label, zero_division=0)
+        ),
+        "recall": float(
+            recall_score(y_true, y_pred, pos_label=pos_label, zero_division=0)
+        ),
+        "f1": float(f1_score(y_true, y_pred, pos_label=pos_label, zero_division=0)),
+    }
+    logger.info(f"Class Distribution: {Counter(list(y_pred) + list(y_true))}")
+    logger.info(f"True Distribution (0=Factual, 1=Non-Factual): {Counter(y_true)}")
+    logger.info(
+        f"Prediction Distribution (0=Factual, 1=Non-Factual): {Counter(y_pred)}"
+    )
+    logger.info(f"Model metrics: {metrics}")
+    logger.info("Confusion Matrix [[TN, FP], [FN, TP]]:")
+    logger.info(confusion_matrix(y_true, y_pred, labels=[0, 1]))
+    logger.info("Classification Report:")
+    logger.info(
+        classification_report(
+            y_true,
+            y_pred,
+            labels=[0, 1],
+            target_names=["factual (0)", "non_factual (1)"],
+            digits=4,
+            zero_division=0,
+        )
+    )

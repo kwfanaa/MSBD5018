@@ -38,6 +38,8 @@ part1_gemma3_12b_runner = "part1.gemma:gemma3_12b_runner"
 part1_run_roberta_base_training = "part1.roberta:run_roberta_base_training"
 part1_run_roberta_base_testing = "part1.roberta:run_roberta_base_testing"
 part2_run_baseline = "part2.baseline:run_baseline"
+part2_run_roberta_base_training = "part2.roberta:run_roberta_base_training"
+
 
 [dependency-groups]
 dev = [

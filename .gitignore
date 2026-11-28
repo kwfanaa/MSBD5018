@@ -8,6 +8,8 @@ wheels/
 .idea/
 roberta-base-nli/
 best-roberta-nli/
+roberta-base-hallucination/
+best-roberta-hallucination/
 
 # Virtual environments
 .venv

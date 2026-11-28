@@ -1,18 +1,9 @@
-import torch
-from collections import Counter
-from sklearn.metrics import (
-    accuracy_score,
-    f1_score,
-    precision_score,
-    recall_score,
-    confusion_matrix,
-    classification_report,
-)
 from transformers import pipeline
 from part2.common import (
     get_processed_wiki_bio_gpt3_data,
     WikiBioGPT3Columns,
     HallucinationLabel,
+    print_report,
 )
 from loguru import logger
 
@@ -58,33 +49,4 @@ def run_baseline():
         for output in outputs
     ]
 
-    pos_label = int(HallucinationLabel.NON_FACTUAL)
-    metrics = {
-        "accuracy": float(accuracy_score(y_true, y_pred)),
-        "precision": float(
-            precision_score(y_true, y_pred, pos_label=pos_label, zero_division=0)
-        ),
-        "recall": float(
-            recall_score(y_true, y_pred, pos_label=pos_label, zero_division=0)
-        ),
-        "f1": float(f1_score(y_true, y_pred, pos_label=pos_label, zero_division=0)),
-    }
-    logger.info(f"Class Distribution: {Counter(out["label"] for out in outputs)}")
-    logger.info(f"True Distribution (0=Factual, 1=Non-Factual): {Counter(y_true)}")
-    logger.info(
-        f"Prediction Distribution (0=Factual, 1=Non-Factual): {Counter(y_pred)}"
-    )
-    logger.info(f"Model metrics: {metrics}")
-    logger.info("Confusion Matrix [[TN, FP], [FN, TP]]:")
-    logger.info(confusion_matrix(y_true, y_pred, labels=[0, 1]))
-    logger.info("Classification Report:")
-    logger.info(
-        classification_report(
-            y_true,
-            y_pred,
-            labels=[0, 1],
-            target_names=["factual (0)", "non_factual (1)"],
-            digits=4,
-            zero_division=0,
-        )
-    )
+    print_report(y_pred=y_pred, y_true=y_true)

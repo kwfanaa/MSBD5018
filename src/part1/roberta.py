@@ -150,13 +150,17 @@ def train_roberta_base(model_path: str, num_train_epochs: int = 20):
     logger.info("Saving testing and validation sets result")
 
     train_df = train_ds.to_pandas()
-    train_df["sentence"] = tokenizer.batch_decode(train_df["input_ids"].tolist())
+    train_df["sentence"] = tokenizer.batch_decode(
+        train_df["input_ids"].tolist(), skip_special_tokens=True
+    )
     train_df["predicted_label"] = np.argmax(
         trainer.predict(train_ds).predictions, axis=-1
     )
 
     val_df = val_ds.to_pandas()
-    val_df["sentence"] = tokenizer.batch_decode(val_df["input_ids"].tolist())
+    val_df["sentence"] = tokenizer.batch_decode(
+        val_df["input_ids"].tolist(), skip_special_tokens=True
+    )
     val_df["predicted_label"] = np.argmax(trainer.predict(val_ds).predictions, axis=-1)
 
     result_dir = Path("result/roberta_base")
