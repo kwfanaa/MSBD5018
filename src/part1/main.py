@@ -1,6 +1,10 @@
-def main():
-    print("Hello from msbd5018!")
+from transformers import AutoTokenizer
+from transformers import AutoModelForSequenceClassification
 
+MODEL = "microsoft/deberta-v3-base"
 
-if __name__ == "__main__":
-    main()
+tokenizer = AutoTokenizer.from_pretrained(MODEL, use_fast=False)
+
+model = AutoModelForSequenceClassification.from_pretrained(MODEL, num_labels=3)
+
+print("loaded")
