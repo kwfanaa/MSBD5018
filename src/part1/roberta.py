@@ -10,9 +10,15 @@ from transformers import (
     TrainingArguments,
     PreTrainedTokenizerBase,
 )
+from sklearn.metrics import (
+    accuracy_score,
+    f1_score,
+    precision_score,
+    recall_score,
+)
 from datasets import Dataset
 from sklearn.model_selection import train_test_split
-from part1.common import NliLabel, DatasetType, read_multi_nil, verbalize
+from part1.common import NliLabel, DatasetType, read_multi_nil
 from loguru import logger
 import argparse
 
@@ -40,7 +46,7 @@ def get_training_args(num_train_epochs):
         optim="adamw_torch",
         dataloader_pin_memory=True,
         load_best_model_at_end=True,
-        metric_for_best_model="accuracy",
+        metric_for_best_model="f1",
         logging_steps=20,
         report_to="none",
     )
@@ -61,7 +67,7 @@ def prepare_training_data(
     matched_df = read_multi_nil(DatasetType.MATCHED)
     matched_df["sentence1"] = matched_df["sentence1"].fillna("").astype(str).str.strip()
     matched_df["sentence2"] = matched_df["sentence2"].fillna("").astype(str).str.strip()
-    matched_df["label"] = matched_df["gold_label"].map(verbalize).astype(int)
+    matched_df["label"] = matched_df["gold_label"].map(NliLabel.from_text).astype(int)
     training_data = matched_df.loc[
         matched_df["label"] != NliLabel.UNKNOWN, ["sentence1", "sentence2", "label"]
     ]
@@ -95,7 +101,9 @@ def prepare_test_data() -> Dataset:
     mismatched_df["sentence2"] = (
         mismatched_df["sentence2"].fillna("").astype(str).str.strip()
     )
-    mismatched_df["label"] = mismatched_df["gold_label"].map(verbalize).astype(int)
+    mismatched_df["label"] = (
+        mismatched_df["gold_label"].map(NliLabel.from_text).astype(int)
+    )
     test_df = mismatched_df.loc[
         mismatched_df["label"] != NliLabel.UNKNOWN, ["sentence1", "sentence2", "label"]
     ]
@@ -111,7 +119,14 @@ def prepare_test_data() -> Dataset:
 def compute_metrics(eval_pred):
     logits, labels = eval_pred
     preds = np.argmax(logits, axis=-1)
-    return {"accuracy": float((preds == labels).mean())}
+    return {
+        "accuracy": float(accuracy_score(labels, preds)),
+        "precision": float(
+            precision_score(labels, preds, average="macro", zero_division=0)
+        ),
+        "recall": float(recall_score(labels, preds, average="macro", zero_division=0)),
+        "f1": float(f1_score(labels, preds, average="macro", zero_division=0)),
+    }
 
 
 def train_roberta_base(model_path: str, num_train_epochs: int = 20):
@@ -163,7 +178,7 @@ def train_roberta_base(model_path: str, num_train_epochs: int = 20):
     )
     val_df["predicted_label"] = np.argmax(trainer.predict(val_ds).predictions, axis=-1)
 
-    result_dir = Path("result/roberta_base")
+    result_dir = Path("result/roberta_base_nli")
     result_dir.mkdir(parents=True, exist_ok=True)
 
     logger.info(f"Saving result to {result_dir}")
@@ -203,7 +218,7 @@ def test_roberta_base(model_path: str):
         eval_trainer.predict(test_ds).predictions, axis=-1
     )
 
-    result_dir = Path("result/roberta_base")
+    result_dir = Path("result/roberta_base_nli")
     result_dir.mkdir(parents=True, exist_ok=True)
     result_path = Path(result_dir, f"mismatched_{datetime.today():%Y%m%d_%H%M%S}.xlsx")
     logger.info(f"Saving result to {result_dir}")
