@@ -172,6 +172,7 @@ def train_roberta_base(model_path: str, num_train_epochs: int = 20):
     val_df_path = Path(result_dir, f"val_df_{datetime.today():%Y%m%d_%H%M%S}.xlsx")
     val_df.to_excel(val_df_path, index=False)
 
+    print_report(y_pred=train_df["label"], y_true=train_df["predicted_label"])
     print_report(y_pred=val_df["label"], y_true=val_df["predicted_label"])
 
 

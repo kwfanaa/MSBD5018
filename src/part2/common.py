@@ -95,18 +95,14 @@ def get_processed_wiki_bio_gpt3_data():
 
 
 def print_report(y_pred, y_true):
-    pos_label = int(HallucinationLabel.NON_FACTUAL)
     metrics = {
         "accuracy": float(accuracy_score(y_true, y_pred)),
         "precision": float(
-            precision_score(y_true, y_pred, pos_label=pos_label, zero_division=0)
+            precision_score(y_true, y_pred, average="macro", zero_division=0)
         ),
-        "recall": float(
-            recall_score(y_true, y_pred, pos_label=pos_label, zero_division=0)
-        ),
-        "f1": float(f1_score(y_true, y_pred, pos_label=pos_label, zero_division=0)),
+        "recall": float(recall_score(y_true, y_pred, average="macro", zero_division=0)),
+        "f1": float(f1_score(y_true, y_pred, average="macro", zero_division=0)),
     }
-    logger.info(f"Class Distribution: {Counter(list(y_pred) + list(y_true))}")
     logger.info(f"True Distribution (0=Factual, 1=Non-Factual): {Counter(y_true)}")
     logger.info(
         f"Prediction Distribution (0=Factual, 1=Non-Factual): {Counter(y_pred)}"

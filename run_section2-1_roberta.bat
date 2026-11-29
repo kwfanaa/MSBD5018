@@ -1,0 +1,2 @@
+uv run part1_run_roberta_base_training -n 20
+uv run part1_run_roberta_base_testing

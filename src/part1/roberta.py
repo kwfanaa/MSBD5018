@@ -17,8 +17,9 @@ from sklearn.metrics import (
     recall_score,
 )
 from datasets import Dataset
+import pandas as pd
 from sklearn.model_selection import train_test_split
-from part1.common import NliLabel, DatasetType, read_multi_nil
+from part1.common import NliLabel, DatasetType, read_multi_nil, print_report
 from loguru import logger
 import argparse
 
@@ -261,3 +262,18 @@ def run_roberta_base_testing():
     )
     args = parser.parse_args()
     test_roberta_base(str(args.model_path))
+
+
+def print_report_for_roberta():
+    parser = argparse.ArgumentParser(description="Report for Roberta-Base NLI")
+    parser.add_argument(
+        "-p",
+        "--path",
+        type=Path,
+        help="path of trained model",
+    )
+    args = parser.parse_args()
+    df = pd.read_excel(args.path)
+    y_true = df["label"]
+    y_pred = df["predicted_label"]
+    print_report(y_pred=y_pred, y_true=y_true)
