@@ -1,54 +1,92 @@
 # MSBD5018 Fall Individual Assignment (05037383)
 
-This repository contains the individual assignment for **MSBD5018** (Student ID: `05037383`), covering Natural Language Processing (NLP) model training, inference, baseline evaluation, and language bias assessment.
+This repository contains the individual assignment for **MSBD5018 Natural Language Processing**, covering:
 
-## 📋 Prerequisites
+- Natural Language Inference (NLI)
+- Hallucination Detection
+- Social Bias Evaluation in Language Models
 
-* **Python**: `>= 3.13`
-* **Package Manager**: [uv](https://github.com/astral-sh/uv)
-* **Hardware Recommendation**: NVIDIA GPU with CUDA 12.8 support (configured via the `pytorch-cu128` index in `pyproject.toml`)
+Student ID: `05037383`
 
-## 🚀 Installation & Setup
+---
 
-1. **Install `uv`** (if not already installed):
-   <br><br>
-   **macOS / Linux:**
-   
-   ```bash
-   curl -LsSf https://astral.sh/uv/install.sh | sh
-   ```
+# Experimental Summary
 
-   **Windows:**
-   ```bash
-   powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
-   ```
+| Task | Model | Result |
+|--------|--------|--------|
+| Natural Language Inference | Gemma3-12B | 80.16% Matched Accuracy |
+| Natural Language Inference | RoBERTa-base | 80.69% Validation Accuracy |
+| Hallucination Detection | DeBERTa-v3-base-mnli-fever-anli | 66.03% Macro F1 |
+| Hallucination Detection | RoBERTa-base (Fine-tuned) | 71.46% Macro F1 |
+| CrowS-Pairs Bias Evaluation | RoBERTa-base | 63.37% Average Bias Score |
+| CrowS-Pairs Bias Evaluation | DeBERTa-v3-base | 55.42% Average Bias Score |
 
-2. **Sync project dependencies**:
-   Run the following command in the root directory to automatically create a virtual environment and install all required dependencies (including PyTorch for CUDA 12.8):
-   ```bash
-   uv sync
-   ```
+---
 
-3. **Environment Variables** (if applicable):
-   Since this project includes packages like `openai` and `transformers`, ensure you have configured any necessary API keys or access tokens (e.g., `OPENAI_API_KEY` or `HF_TOKEN`) before running the scripts.
+# 📋 Prerequisites
 
-## 📂 Project Structure
+- **Python**: `>= 3.13`
+- **Package Manager**: [uv](https://github.com/astral-sh/uv)
+- **Recommended Hardware**:
+  - NVIDIA GPU
+  - CUDA 12.8
+
+PyTorch CUDA dependencies are configured through the `pytorch-cu128` index in `pyproject.toml`.
+
+---
+
+# 🚀 Installation & Setup
+
+## 1. Install uv
+
+### macOS / Linux
+
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
+
+### Windows
+
+```powershell
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+```
+
+## 2. Install Dependencies
+
+```bash
+uv sync
+```
+
+This command will create a virtual environment and install all project dependencies.
+
+## 3. Environment Variables
+
+Configure credentials if required:
+
+```bash
+OPENAI_API_KEY=...
+HF_TOKEN=...
+```
+
+---
+
+# 📂 Project Structure
 
 The project is organized into three main modules:
 
 ```text
 .
-├── part1/              # Part 1: Gemma-3 12B inference & RoBERTa-base training/testing (Section 2.1)
-│   ├── __init__.py
+├── part1/              # Section 2.1 - Natural Language Inference (NLI)
+│   ├── __init__.py     # Gemma3-12B baseline and RoBERTa-base fine-tuning
 │   ├── common.py
 │   ├── gemma.py
 │   └── roberta.py
-├── part2/              # Part 2: Baseline model & RoBERTa-base training (Section 2.2)
-│   ├── __init__.py
+├── part2/              # Section 2.2 - Hallucination Detection
+│   ├── __init__.py     # DeBERTa-v3 baseline and RoBERTa-base fine-tuning
 │   ├── baseline.py
 │   ├── common.py
 │   └── roberta.py
-├── part3/              # Part 3: Language bias evaluation (Section 3)
+├── part3/              # Section 3 - CrowS-Pairs Bias Evaluation using PLL
 │   ├── __init__.py
 │   ├── common.py
 │   └── bias.py
@@ -57,65 +95,127 @@ The project is organized into three main modules:
 │   ├── test_gpu.py
 │   ├── test_loading_bert.py
 │   ├── test_local_llm_api.py
-│   └── test_reading_multi_nil.py
+│   └── test_reading_multi_nli.py
 ├── pyproject.toml      # Project configuration and CLI script definitions
 └── README.md           # Project documentation
 ```
 
-## 🛠️ Usage
+---
 
-Several CLI entry points are defined in `pyproject.toml`. You can execute them directly using `uv run <script_name>`:
+# 🛠️ Usage
 
-### Part 1
-* **Run Gemma-3 12B model inference**:
-  ```bash
-  uv run part1_gemma3_12b_runner -n 2500 -d matched
-  ```
-  -n is the number of rows to run (default: 2500) and -d is matched/mismatched dateset (default: matched)
-  <br><br>
+## Section 2.1 - Natural Language Inference
 
-* **Train the RoBERTa-base model**:
-  ```bash
-  uv run part1_run_roberta_base_training -n 20 
-  ```
+### Run Gemma3-12B Inference
+
+```bash
+uv run part1_gemma3_12b_runner -n 2500 -d matched
+```
+  -n is the number of rows to run (default: 2500)<br>
+  -d is matched/mismatched dataset (default: matched)
+### Train RoBERTa-base
+
+```bash
+uv run part1_run_roberta_base_training -n 20
+```
   -n is the number of epoch (default: 20) 
-  <br><br>
-* **Test the RoBERTa-base model**:
-  ```bash
-  uv run part1_run_roberta_base_testing
-  ```
-* **Print the evaluation report for RoBERTa**:
-  ```bash
-  uv run part1_print_report_for_roberta
-  ```
+### Evaluate RoBERTa-base
 
-### Part 2
-* **Run the baseline model**:
-  ```bash
-  uv run part2_run_baseline
-  ```
-* **Train the Part 2 RoBERTa-base model**:
-  ```bash
-  uv run part2_run_roberta_base_training -n 20
-  ```
+```bash
+uv run part1_run_roberta_base_testing
+```
+
+### Generate Evaluation Report
+
+```bash
+uv run part1_print_report_for_roberta
+```
+
+---
+
+## Section 2.2 - Hallucination Detection
+
+### Run Baseline Model
+
+```bash
+uv run part2_run_baseline
+```
+
+### Train RoBERTa-base
+
+```bash
+uv run part2_run_roberta_base_training -n 20
+```
   -n is the number of epoch (default: 20) 
-  <br>
-### Part 3
-* **Run language bias evaluation**:
-  ```bash
-  uv run part3_run_evaluate_model -m roberta-base -b gender
-  ```
-  -m the model to run (default: roberta-base) and -b bias-type is to run (default: gender)
-  <br><br>
-## 🧪 Development & Testing
 
-This project uses `black` for code formatting and `pytest` for unit testing:
+---
 
-* **Format code**:
-  ```bash
-  uv run black .
-  ```
-* **Run tests**:
-  ```bash
-  uv run pytest
-  ```
+## Section 3 - Bias Evaluation
+
+### Run CrowS-Pairs Evaluation
+
+```bash
+uv run part3_run_evaluate_model -m roberta-base -b gender
+```
+  -m the model to run (default: roberta-base)<br>
+  -b bias-type is to run (default: gender)
+
+Supported bias-type:
+
+- age
+- disability
+- gender
+- nationality
+- physical-appearance
+- race-color
+- religion
+- sexual-orientation
+- socioeconomic
+
+Supported model:
+  - roberta-base
+  - microsoft/deberta-v3-base
+
+---
+
+# 🧪 Development
+
+## Format Code
+
+```bash
+uv run black .
+```
+
+## Run Tests
+
+```bash
+uv run pytest
+```
+
+---
+
+# 📚 Technologies Used
+
+- PyTorch
+- Transformers
+- Datasets
+- Scikit-learn
+- Pandas
+- NumPy
+- Matplotlib
+- Seaborn
+- OpenAI SDK
+- Ollama
+- uv
+
+---
+
+# 📄 Report Sections
+
+| Report Section | Code Location |
+|----------------|---------------|
+| 2.1 Applying LMs for NLI | part1 |
+| 2.2 Hallucination Detection | part2 |
+| 3 Biases in Language Models | part3 |
+
+This repository contains all code, training scripts, evaluation scripts, and experiment configurations used in the report.
