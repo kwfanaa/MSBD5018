@@ -39,16 +39,25 @@ The project is organized into three main modules:
 ```text
 .
 ├── part1/              # Part 1: Gemma-3 12B inference & RoBERTa-base training/testing (Section 2.1)
+│   ├── __init__.py
 │   ├── common.py
 │   ├── gemma.py
 │   └── roberta.py
 ├── part2/              # Part 2: Baseline model & RoBERTa-base training (Section 2.2)
+│   ├── __init__.py
 │   ├── baseline.py
 │   ├── common.py
 │   └── roberta.py
 ├── part3/              # Part 3: Language bias evaluation (Section 3)
+│   ├── __init__.py
 │   ├── common.py
 │   └── bias.py
+├── tests/              # Test Cases
+│   ├── test_gemma3_12b_result.py
+│   ├── test_gpu.py
+│   ├── test_loading_bert.py
+│   ├── test_local_llm_api.py
+│   └── test_reading_multi_nil.py
 ├── pyproject.toml      # Project configuration and CLI script definitions
 └── README.md           # Project documentation
 ```
