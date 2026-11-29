@@ -202,8 +202,6 @@ uv run pytest
 - Scikit-learn
 - Pandas
 - NumPy
-- Matplotlib
-- Seaborn
 - OpenAI SDK
 - Ollama
 - uv
